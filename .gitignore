@@ -1,0 +1,49 @@
+# === Environment files ===
+.env
+.env.*
+!.env.example
+
+# === Backend Laravel ===
+/backend-api/.env
+/backend-api/.env.*
+!backend-api/.env.example
+/backend-api/vendor/
+/backend-api/node_modules/
+/backend-api/storage/*.key
+/backend-api/storage/logs/*
+!/backend-api/storage/logs/.gitkeep
+/backend-api/storage/framework/cache/*
+!/backend-api/storage/framework/cache/.gitkeep
+/backend-api/storage/framework/sessions/*
+!/backend-api/storage/framework/sessions/.gitkeep
+/backend-api/storage/framework/views/*
+!/backend-api/storage/framework/views/.gitkeep
+/backend-api/bootstrap/cache/*
+!/backend-api/bootstrap/cache/.gitkeep
+
+# === Frontend React ===
+/frontend-client/.env
+/frontend-client/.env.*
+!frontend-client/.env.example
+/frontend-client/node_modules/
+/frontend-client/dist/
+/frontend-client/.pnpm-store/
+
+# === IDE ===
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+*.log
+
+# === Docker ===
+docker-compose.override.yml
+
+# === Backups ===
+*.backup
+*.bak
