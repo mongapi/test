@@ -43,7 +43,11 @@ Thumbs.db
 
 # === Docker ===
 docker-compose.override.yml
+#/docker/redis-data
+
 
 # === Backups ===
 *.backup
 *.bak
+
+

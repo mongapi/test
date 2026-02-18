@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "motion/react";
 import { AuroraBackground } from "@/components/atoms/AuroraBackground";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,16 @@ export default function QuizGame() {
     const [selected, setSelected] = useState(null); // Para saber qué pulsó y marcarlo
     const [timeLeft, setTimeLeft] = useState(15); // 15 segundos por pregunta
 
+    const handleNext = useCallback(() => {
+        setSelected(null);
+        setTimeLeft(15);
+        if (current + 1 < questions.length) {
+            setCurrent(current + 1);
+        } else {
+            setShowResult(true);
+        }
+    }, [current]);
+
     // Temporizador
     useEffect(() => {
         if (showResult || selected !== null) return;
@@ -48,7 +58,7 @@ export default function QuizGame() {
             });
         }, 1000);
         return () => clearInterval(timer);
-    }, [current, showResult, selected]);
+    }, [current, showResult, selected, handleNext]);
 
     const handleAnswer = (index) => {
         setSelected(index);
@@ -61,15 +71,7 @@ export default function QuizGame() {
         }, 1000);
     };
 
-    const handleNext = (lastIndex, timeout) => {
-        setSelected(null);
-        setTimeLeft(15);
-        if (current + 1 < questions.length) {
-            setCurrent(current + 1);
-        } else {
-            setShowResult(true);
-        }
-    };
+
 
     const restart = () => {
         setCurrent(0);
