@@ -4,7 +4,7 @@ import { AuroraBackground } from "@/components/atoms/AuroraBackground";
 import { Button } from "@/components/ui/button";
 import { RefreshCcw, Cpu, CheckCircle } from "lucide-react";
 
-// --- 📝 ZONA EDITABLE (Aquí inyectarías tu JSON/Excel) ---
+// --- ZONA EDITABLE (Aquí inyectarías tu JSON/Excel) ---
 const initialConcepts = [
     { id: 1, content: "React", icon: "⚛️" },
     { id: 2, content: "Docker", icon: "🐳" },

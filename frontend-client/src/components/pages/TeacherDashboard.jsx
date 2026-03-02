@@ -1,8 +1,9 @@
+
 import { AuroraBackground } from "@/components/atoms/AuroraBackground";
 import { GlassCard } from "@/components/molecules/GlassCard";
 import { Button } from "@/components/ui/button";
 import { Users, Gamepad2, Activity, Play, Plus, Settings } from "lucide-react";
-import { motion } from "motion/react"; // <--- IMPORTANTE
+import { motion } from "motion/react";
 
 // Configuración de la animación (Variants)
 const containerVariants = {
