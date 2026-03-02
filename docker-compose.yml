@@ -32,6 +32,23 @@ services:
     networks:
       - mongame-network
 
+  reverb:
+    image: mongame-backend
+    container_name: mongame-reverb
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    restart: unless-stopped
+    ports:
+      - "8006:8080"
+    volumes:
+      - ./backend-api:/var/www
+    env_file:
+      - ./backend-api/.env
+    networks:
+      - mongame-network
+    depends_on:
+      - app
+      - db
+
   # Base de datos PostgreSQL
   db:
     image: postgres:16-alpine
