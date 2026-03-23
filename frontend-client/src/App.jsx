@@ -1,22 +1,44 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { Home, Gamepad2, Upload, Layout, Activity, Settings, Power } from "lucide-react";
+import { Home, Gamepad2, Upload, Layout, Activity, Settings, Power, Library } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Importamos todas las páginas
-import HomePage from "@/components/pages/HomePage";
-import TeacherDashboard from "@/components/pages/TeacherDashboard";
-import EnvironmentSelector from "@/components/pages/EnvironmentSelector";
-import DataUpload from "@/components/pages/DataUpload";
-import GameTemplates from "@/components/pages/GameTemplates";
-import MemoryGame from "@/components/pages/MemoryGame";
-import QuizGame from "@/components/pages/QuizGame";
-import GameConfig from "@/components/pages/GameConfig";
-import SessionLobby from "@/components/pages/SessionLobby";
-import ARGame from "@/components/pages/ARGame";
+// 1. IMPORTACIÓN AUTOMÁTICA USANDO VITE (import.meta.glob)
+// Esto lee tu disco duro y elimina la necesidad de importar cada archivo manualmente.
+const viewsModules = import.meta.glob('./views/*.jsx', { eager: true });
+const gamesModules = import.meta.glob('./games/*.jsx', { eager: true });
+
+// Extraer vistas estructurales de la carpeta views/
+const getView = (filename) => viewsModules[`./views/${filename}.jsx`]?.default || (() => <div>Error: Falta {filename}.jsx</div>);
+
+const HomeView = getView('HomeView');
+const DashboardView = getView('DashboardView');
+const EnvironmentView = getView('EnvironmentView');
+const GameEditorView = getView('GameEditorView');
+const GameChooserView = getView('GameChooserView');
+const ConfigView = getView('ConfigView');
+
+// Componente especial utilitario de config
+const GameConfig = gamesModules['./games/GameConfig.jsx']?.default || (() => <div>Error: Falta GameConfig</div>);
+
+// Extraer dinámica e inteligentemente todos los juegos en la carpeta games/
+const gameRoutes = Object.entries(gamesModules)
+  .filter(([path]) => !path.includes('GameConfig')) // Sacamos la de config
+  .map(([path, module]) => {
+    // Convierte './games/MemoryGame3D.jsx' en 'MemoryGame3D'
+    const name = path.split('/').pop().replace('.jsx', '');
+    // Captura el Componente (soporta si usas 'export default' o 'export const')
+    const Component = module.default || Object.values(module)[0] || (() => <div>Empty</div>);
+
+    return {
+      name,
+      path: `/jugar/${name.toLowerCase()}`, // Ejemplo de ruta: /jugar/memorygame3d
+      Component
+    };
+  });
 
 // --- NAVBAR COMPONENT (Interno) ---
-// NavItem extracted to avoid re-creation on render
 const NavItem = ({ icon: Icon, label, viewName, activeView, setView }) => (
   <motion.button
     whileHover={{ scale: 1.1, x: 5 }}
@@ -24,14 +46,14 @@ const NavItem = ({ icon: Icon, label, viewName, activeView, setView }) => (
     onClick={() => setView(viewName)}
     className={cn(
       "relative p-3 rounded-xl transition-all duration-300 group flex items-center gap-4 w-full overflow-hidden",
-      activeView === viewName || (activeView.startsWith("Game") && viewName === "Games") // Mantiene "Juegos" activo si estás dentro de uno
+      activeView === viewName || (activeView.startsWith("Game") && viewName === "Games") || (activeView.startsWith("Config") && viewName === "Config")
         ? "bg-purple-500/20 text-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.4)]"
         : "text-zinc-500 hover:text-white hover:bg-white/5"
     )}
   >
     <Icon className="w-6 h-6 z-10 relative" />
     <span className="text-sm font-bold tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 absolute left-14">{label}</span>
-    {(activeView === viewName || (activeView.startsWith("Game") && viewName === "Games")) && <div className="absolute inset-0 border-l-2 border-purple-500" />}
+    {(activeView === viewName || (activeView.startsWith("Game") && viewName === "Games") || (activeView.startsWith("Config") && viewName === "Config")) && <div className="absolute inset-0 border-l-2 border-purple-500" />}
   </motion.button>
 );
 
@@ -47,48 +69,105 @@ const CustomNavbar = ({ setView, activeView }) => {
         <NavItem icon={Home} label="INICIO" viewName="Home" activeView={activeView} setView={setView} />
         <NavItem icon={Activity} label="DASHBOARD" viewName="Dashboard" activeView={activeView} setView={setView} />
         <NavItem icon={Gamepad2} label="JUEGOS" viewName="Games" activeView={activeView} setView={setView} />
+        <NavItem icon={Library} label="PLANTILLAS" viewName="Templates" activeView={activeView} setView={setView} />
         <NavItem icon={Layout} label="AMBIENTES" viewName="Environments" activeView={activeView} setView={setView} />
-        <NavItem icon={Upload} label="DATOS" viewName="Upload" activeView={activeView} setView={setView} />
-        <NavItem icon={Gamepad2} label="AR" viewName="AR" activeView={activeView} setView={setView} />
+        <NavItem icon={Settings} label="CONFIG" viewName="Config" activeView={activeView} setView={setView} />
       </div>
     </motion.nav>
   );
 };
 
-// --- APP PRINCIPAL ---
-function App() {
-  const [currentView, setCurrentView] = useState("Home");
+// --- CONTENIDO ENRUTADO ---
+function AppContent() {
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  // El Router Switch
-  const renderView = () => {
-    switch (currentView) {
-      case "Home": return <HomePage />;
-      case "Dashboard": return <TeacherDashboard />;
-      case "Environments": return <EnvironmentSelector />;
-      case "Upload": return <DataUpload />;
-      case "AR": return <ARGame />;
-      case "ConfigQuiz": return <GameConfig setView={setCurrentView} />; // 1. Configurar
-      case "Lobby": return <SessionLobby setView={setCurrentView} />;
+  // Diccionario base estático para vistas estructurales e identificadores legacy antiguos
+  const baseViewToPath = {
+    "Home": "/",
+    "Dashboard": "/dashboard",
+    "Environments": "/environments",
+    "Games": "/juegos",
+    "Templates": "/plantillas",
+    "Config": "/config",
+    "ConfigQuiz": "/config/crear-quiz",
+    "Lobby": "/lobby",
+    // Sobrescribimos y mantenemos tus antiguos nombres estáticos de GameChooserView para no romper nada viejo:
+    "GameQuiz": "/jugar/fastquiz",
+    "GameMemory": "/jugar/memorygame",
+    "GameMemory3D": "/jugar/memorygame3d",
+    "GameSortingGame": "/jugar/sortinggame",
+    "GameCompletarEnunciado": "/jugar/completarenunciado",
+    "GameOrdenarCronologias": "/jugar/ordenarcronologias",
+    "GameShooter3D": "/jugar/shooter3d",
+    "GameAdivinaQue3D": "/jugar/adivinaque3d"
+  };
 
-      // Pasamos setCurrentView a GameTemplates para que pueda navegar
-      case "Games": return <GameTemplates setView={setCurrentView} />;
+  // Añadimos dinámicamente las rutas de todo lo demás
+  const viewToPath = { ...baseViewToPath };
+  gameRoutes.forEach(game => {
+    // Ahora si en el futuro haces setView('MySuperJuego'), sabrá ir a /jugar/mysuperjuego automáticamente
+    viewToPath[game.name] = game.path;
+  });
 
-      // Vistas de los Juegos Específicos
-      case "GameMemory": return <MemoryGame />;
-      case "GameQuiz": return <QuizGame />;
-
-      default: return <HomePage />;
+  const setView = (viewName) => {
+    const route = viewToPath[viewName];
+    if (route) {
+      navigate(route);
+    } else {
+      console.warn("Ruta no encontrada para:", viewName);
+      navigate("/");
     }
   };
 
+  let activeView = "Home";
+  for (const [viewName, path] of Object.entries(baseViewToPath)) {
+    if (location.pathname === path) {
+      activeView = viewName;
+    }
+  }
+
+  if (location.pathname.startsWith('/jugar/')) {
+    activeView = Object.keys(viewToPath).find(k => viewToPath[k] === location.pathname) || activeView;
+  }
+
   return (
-    <div className="font-sans bg-zinc-950 min-h-screen text-white overflow-x-hidden selection:bg-purple-500/30">
-      <CustomNavbar setView={setCurrentView} activeView={currentView} />
-      <main className="w-full">
-        {renderView()}
+    <div className="font-sans bg-zinc-950 min-h-screen text-white overflow-x-hidden selection:bg-purple-500/30 w-full flex">
+      <CustomNavbar setView={setView} activeView={activeView} />
+      <main className="flex-1 min-w-0 relative">
+        <Routes>
+          {/* Rutas Críticas Fijas */}
+          <Route path="/" element={<HomeView setView={setView} />} />
+          <Route path="/dashboard" element={<DashboardView setView={setView} />} />
+          <Route path="/environments" element={<EnvironmentView setView={setView} />} />
+          <Route path="/juegos" element={<GameEditorView setView={setView} />} />
+          <Route path="/plantillas" element={<GameEditorView setView={setView} />} />
+          <Route path="/config" element={<ConfigView setView={setView} />} />
+          <Route path="/config/crear-quiz" element={<GameConfig setView={setView} />} />
+          <Route path="/lobby" element={<GameChooserView setView={setView} />} />
+
+          {/* RUTAS GENERADAS MÁGICAMENTE */}
+          {/* Por cada archivo .jsx en la carpeta games/, se crea una ruta de Router transparente */}
+          {gameRoutes.map(({ name, path, Component }) => (
+            <Route
+              key={name}
+              path={path}
+              element={<Component setView={setView} />}
+            />
+          ))}
+
+          <Route path="*" element={<HomeView setView={setView} />} />
+        </Routes>
       </main>
     </div>
   );
 }
 
-export default App;
+// --- APP PRINCIPAL ---
+export default function App() {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
+  );
+}
