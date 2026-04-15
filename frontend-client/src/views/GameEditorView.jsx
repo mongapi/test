@@ -6,13 +6,6 @@ import { motion } from "motion/react";
 
 // Mini componentes visuales (Previsualización)
 const GamePreview = ({ type }) => {
-    if (type === 'quiz') return (
-        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 flex flex-col gap-2">
-            <div className="h-2 w-full bg-purple-900/30 rounded-full overflow-hidden"><div className="h-full w-2/3 bg-purple-500"></div></div>
-            <div className="flex-1 flex items-center justify-center text-zinc-500 text-xs">¿Pregunta?</div>
-            <div className="grid grid-cols-2 gap-2"><div className="h-6 bg-zinc-800 rounded" /><div className="h-6 bg-zinc-800 rounded" /></div>
-        </div>
-    );
     if (type === 'memory') return (
         <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 grid grid-cols-4 gap-2">
             {[...Array(8)].map((_, i) => <div key={i} className="bg-blue-500/20 border border-blue-500/30 rounded-sm"></div>)}
@@ -44,11 +37,12 @@ const GamePreview = ({ type }) => {
             {[...Array(4)].map((_, i) => <div key={i} className="bg-blue-600 border border-blue-400 rounded-sm shadow-xl"></div>)}
         </div>
     );
-    if (type === 'sorting3d') return (
-        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 flex gap-2 items-end justify-center perspective-1000">
-            <div className="w-6 h-12 bg-orange-600 rounded"></div>
-            <div className="w-6 h-16 bg-orange-500 rounded"></div>
-            <div className="w-6 h-20 bg-yellow-500 rounded"></div>
+    if (type === 'orbital') return (
+        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 flex items-center justify-center relative overflow-hidden">
+            <div className="absolute w-28 h-10 border-2 border-emerald-500/40 rounded-[100%]"></div>
+            <div className="absolute w-16 h-6 border-2 border-blue-500/40 rounded-[100%]"></div>
+            <div className="w-6 h-6 bg-yellow-400 rounded-full shadow-[0_0_20px_var(--tw-shadow-color)] shadow-yellow-500 z-10"></div>
+            <div className="absolute w-3 h-3 bg-emerald-400 rounded-full left-[20%] top-[40%] animate-pulse"></div>
         </div>
     );
     return null;
@@ -56,14 +50,13 @@ const GamePreview = ({ type }) => {
 
 // AHORA CADA JUEGO TIENE UNA RUTA ASOCIADA (viewTarget)
 const templates = [
-    { id: 'quiz', viewTarget: "ConfigQuiz", name: "FastQuiz", icon: Brain, desc: "Batalla de preguntas contrarreloj.", color: "text-purple-400" },
     { id: 'memory', viewTarget: "GameMemory", name: "Memory", icon: Search, desc: "Encuentra las parejas corruptas.", color: "text-blue-400" },
     { id: 'memory3d', viewTarget: "GameMemory3D", name: "Memory 3D", icon: Layers, desc: "Encuentra las parejas en un espacio 3D.", color: "text-blue-300" },
     { id: 'blank', viewTarget: "GameCompletarEnunciado", name: "Completa el Enunciado", icon: Type, desc: "Adivina y completa la frase.", color: "text-green-400" },
     { id: 'timeline', viewTarget: "GameOrdenarCronologias", name: "Cronología", icon: Clock, desc: "Ordena los eventos históricos.", color: "text-yellow-400" },
-    { id: 'sorting3d', viewTarget: "GameSortingGame", name: "Sorting 3D", icon: Shuffle, desc: "Ordena los elementos dinámicos 3D.", color: "text-orange-400" },
     { id: 'shooter', viewTarget: "GameShooter3D", name: "Shooter 3D", icon: Target, desc: "Dispara a los objetivos.", color: "text-red-400" },
     { id: 'guess', viewTarget: "GameAdivinaQue3D", name: "Adivina qué 3D", icon: Box, desc: "Identifica el modelo 3D.", color: "text-cyan-400" },
+    { id: 'orbital', viewTarget: "GameOrbitalOrder", name: "Orbital Order", icon: Target, desc: "Clasificación jerárquica en órbitas 3D.", color: "text-emerald-400" },
 ];
 
 // RECIBIMOS setView COMO PROP

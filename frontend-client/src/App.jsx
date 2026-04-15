@@ -14,10 +14,11 @@ const getView = (filename) => viewsModules[`./views/${filename}.jsx`]?.default |
 
 const HomeView = getView('HomeView');
 const DashboardView = getView('DashboardView');
-const EnvironmentView = getView('EnvironmentView');
 const GameEditorView = getView('GameEditorView');
 const GameChooserView = getView('GameChooserView');
 const ConfigView = getView('ConfigView');
+const LoginView = getView('LoginView');
+const RegisterView = getView('RegisterView');
 
 // Componente especial utilitario de config
 const GameConfig = gamesModules['./games/GameConfig.jsx']?.default || (() => <div>Error: Falta GameConfig</div>);
@@ -70,8 +71,8 @@ const CustomNavbar = ({ setView, activeView }) => {
         <NavItem icon={Activity} label="DASHBOARD" viewName="Dashboard" activeView={activeView} setView={setView} />
         <NavItem icon={Gamepad2} label="JUEGOS" viewName="Games" activeView={activeView} setView={setView} />
         <NavItem icon={Library} label="PLANTILLAS" viewName="Templates" activeView={activeView} setView={setView} />
-        <NavItem icon={Layout} label="AMBIENTES" viewName="Environments" activeView={activeView} setView={setView} />
         <NavItem icon={Settings} label="CONFIG" viewName="Config" activeView={activeView} setView={setView} />
+        <NavItem icon={Power} label="PERFIL" viewName="Login" activeView={activeView} setView={setView} />
       </div>
     </motion.nav>
   );
@@ -86,7 +87,8 @@ function AppContent() {
   const baseViewToPath = {
     "Home": "/",
     "Dashboard": "/dashboard",
-    "Environments": "/environments",
+    "Login": "/login",
+    "Register": "/registro",
     "Games": "/juegos",
     "Templates": "/plantillas",
     "Config": "/config",
@@ -100,7 +102,8 @@ function AppContent() {
     "GameCompletarEnunciado": "/jugar/completarenunciado",
     "GameOrdenarCronologias": "/jugar/ordenarcronologias",
     "GameShooter3D": "/jugar/shooter3d",
-    "GameAdivinaQue3D": "/jugar/adivinaque3d"
+    "GameAdivinaQue3D": "/jugar/adivinaque3d",
+    "GameOrbitalOrder": "/jugar/orbitalorder"
   };
 
   // Añadimos dinámicamente las rutas de todo lo demás
@@ -139,7 +142,8 @@ function AppContent() {
           {/* Rutas Críticas Fijas */}
           <Route path="/" element={<HomeView setView={setView} />} />
           <Route path="/dashboard" element={<DashboardView setView={setView} />} />
-          <Route path="/environments" element={<EnvironmentView setView={setView} />} />
+          <Route path="/login" element={<LoginView setView={setView} />} />
+          <Route path="/registro" element={<RegisterView setView={setView} />} />
           <Route path="/juegos" element={<GameEditorView setView={setView} />} />
           <Route path="/plantillas" element={<GameEditorView setView={setView} />} />
           <Route path="/config" element={<ConfigView setView={setView} />} />
