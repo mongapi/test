@@ -28,16 +28,6 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->jsonb('game_content');
             
-            $table->foreignId('projector_video_id')
-                  ->nullable()
-                  ->constrained('projector_media')
-                  ->onDelete('set null');
-                  
-            $table->foreignId('projector_audio_id')
-                  ->nullable()
-                  ->constrained('projector_media')
-                  ->onDelete('set null');
-            
             // Estado
             $table->boolean('is_active')->default(true);
             $table->integer('times_played')->default(0);
