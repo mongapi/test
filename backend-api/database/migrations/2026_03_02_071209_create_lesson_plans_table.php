@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('lesson_plans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('teacher_id')
-                  ->nullable()
-                  ->constrained('teachers')
-                  ->onDelete('set null');
+            $table->foreignId('user_id')
+                ->nullable()
+                ->constrained('users')
+                ->onDelete('set null');
 
             $table->string('name');
             $table->text('description')->nullable();
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->integer('times_used')->default(0);
             $table->timestamps();
 
-            $table->index('teacher_id');
+            $table->index('user_id');
             $table->index('is_active');
         });
     }

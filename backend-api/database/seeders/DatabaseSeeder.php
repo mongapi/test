@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             GameTypeSeeder::class,
             DeviceSeeder::class,
-            TeacherSeeder::class,
+            UserSeeder::class,
         ]);
     }
 }

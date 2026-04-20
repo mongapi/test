@@ -15,19 +15,19 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('lesson_plan_id')
-                  ->nullable()
-                  ->constrained('lesson_plans')
-                  ->onDelete('set null');
+                ->nullable()
+                ->constrained('lesson_plans')
+                ->onDelete('set null');
 
-            $table->foreignId('teacher_id')
-                  ->nullable()
-                  ->constrained('teachers')
-                  ->onDelete('set null');
-                  
+            $table->foreignId('user_id')
+                ->nullable()
+                ->constrained('users')
+                ->onDelete('set null');
+
             $table->foreignId('game_id')
-                  ->nullable()
-                  ->constrained('games')
-                  ->onDelete('set null');
+                ->nullable()
+                ->constrained('games')
+                ->onDelete('set null');
 
             $table->jsonb('game_content');
 
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index('lesson_plan_id');
-            $table->index('teacher_id');
+            $table->index('user_id');
             $table->index('game_id');
             $table->index('status');
         });
