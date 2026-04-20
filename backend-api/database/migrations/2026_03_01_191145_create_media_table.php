@@ -14,11 +14,13 @@ return new class extends Migration
         Schema::create('media', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('type', 50)->default('image');
+            $table->string('type', 20);
             $table->string('category', 100)->nullable();
             $table->string('file_path',500);
             $table->string('thumbnail_path', 500)->nullable();
             $table->timestamps();
+
+            $table->index('type');
         });
     }
 
