@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Broadcast;
 
-Broadcast::channel('immersive-room', function () {
+Broadcast::channel('classroom.{classroomId}', function () {
     return true;
 });
