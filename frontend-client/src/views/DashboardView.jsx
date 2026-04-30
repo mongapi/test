@@ -30,7 +30,7 @@ const StudentRow = ({ student, index }) => (
     <motion.div layout initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, delay: index * 0.05 }}
         className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
         <div className="flex items-center gap-4 w-1/3">
-            <span className="font-bold text-lg">{student.name}</span>
+            <span className="font-bold text-lg text-paper">{student.name}</span>
         </div>
         <div className="flex items-center justify-center w-1/3">
             <StatusBadge status={student.status} />
