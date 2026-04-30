@@ -144,7 +144,7 @@ function AppContent() {
         <Routes>
           {/* Rutas Críticas Fijas */}
           <Route path="/" element={<HomeView setView={setView} />} />
-          <Route path="/dashboard" element={<DashboardView setView={setView} />} />
+          <Route path="/dashboard/:sessionId?" element={<DashboardView setView={setView} />} />
           <Route path="/login" element={<LoginView setView={setView} />} />
           <Route path="/registro" element={<RegisterView setView={setView} />} />
           <Route path="/juegos" element={<GameEditorView setView={setView} />} />
