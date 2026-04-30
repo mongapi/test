@@ -1,15 +1,46 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Mail, Lock, User, ArrowRight, UserPlus } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, UserPlus, AlertCircle, Loader } from 'lucide-react';
+import { authAPI } from '@/api/api';
 
 export default function RegisterView({ setView }) {
-    const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+    const [formData, setFormData] = useState({ 
+        name: '', 
+        email: '', 
+        password: '',
+        password_confirmation: '' 
+    });
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // Integrar lógica de registro real aquí
-        console.log("Register:", formData);
-        setView("Dashboard");
+        setError('');
+
+        // Validar que las contraseñas coincidan
+        if (formData.password !== formData.password_confirmation) {
+            setError('Las contraseñas no coinciden');
+            return;
+        }
+
+        setIsLoading(true);
+
+        try {
+            const result = await authAPI.register(formData);
+            
+            if (result.success) {
+                // REGISTRO EXITOSO
+                console.log('Registro exitoso:', result.data.user);
+                setView("Dashboard");
+            } else {
+                // ERROR DE REGISTRO
+                setError(result.error);
+            }
+        } catch (err) {
+            setError('Error inesperado. Intenta de nuevo.');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -34,6 +65,18 @@ export default function RegisterView({ setView }) {
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* MOSTRAR ERRORES */}
+                        {error && (
+                            <motion.div 
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300"
+                            >
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <span className="text-sm">{error}</span>
+                            </motion.div>
+                        )}
+
                         <div className="space-y-4">
                             <div className="relative">
                                 <label className="mb-2 block text-sm font-medium text-zinc-300">Nombre Completo</label>
@@ -44,7 +87,8 @@ export default function RegisterView({ setView }) {
                                     <input
                                         type="text"
                                         required
-                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors"
+                                        disabled={isLoading}
+                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         placeholder="Tu Nombre"
                                         value={formData.name}
                                         onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -61,7 +105,8 @@ export default function RegisterView({ setView }) {
                                     <input
                                         type="email"
                                         required
-                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors"
+                                        disabled={isLoading}
+                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         placeholder="tu@correo.com"
                                         value={formData.email}
                                         onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -78,10 +123,30 @@ export default function RegisterView({ setView }) {
                                     <input
                                         type="password"
                                         required
-                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors"
+                                        disabled={isLoading}
+                                        minLength="6"
+                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         placeholder="••••••••"
                                         value={formData.password}
                                         onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="relative">
+                                <label className="mb-2 block text-sm font-medium text-zinc-300">Confirmar Contraseña</label>
+                                <div className="relative">
+                                    <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-500">
+                                        <Lock className="h-5 w-5" />
+                                    </span>
+                                    <input
+                                        type="password"
+                                        required
+                                        disabled={isLoading}
+                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        placeholder="••••••••"
+                                        value={formData.password_confirmation}
+                                        onChange={(e) => setFormData({...formData, password_confirmation: e.target.value})}
                                     />
                                 </div>
                             </div>
@@ -89,9 +154,19 @@ export default function RegisterView({ setView }) {
 
                         <button
                             type="submit"
-                            className="btn-primary flex w-full justify-center items-center gap-2 group"
+                            disabled={isLoading}
+                            className="btn-primary flex w-full justify-center items-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Registrarse <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                            {isLoading ? (
+                                <>
+                                    <Loader className="h-5 w-5 animate-spin" />
+                                    Creando cuenta...
+                                </>
+                            ) : (
+                                <>
+                                    Registrarse <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                                </>
+                            )}
                         </button>
                     </form>
 

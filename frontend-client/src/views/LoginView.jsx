@@ -1,15 +1,34 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Mail, Lock, User, ArrowRight, Sparkles } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Sparkles, AlertCircle, Loader } from 'lucide-react';
+import { authAPI } from '@/api/api';
 
 export default function LoginView({ setView }) {
     const [formData, setFormData] = useState({ email: '', password: '' });
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // Integrar lógica de autenticación real aquí
-        console.log("Login:", formData);
-        setView("Dashboard");
+        setError('');
+        setIsLoading(true);
+
+        try {
+            const result = await authAPI.login(formData);
+            
+            if (result.success) {
+                // LOGIN EXITOSO - Redirigir al dashboard
+                console.log('Login exitoso:', result.data.user);
+                setView("Dashboard"); // O navigate("/dashboard")
+            } else {
+                // ERROR DE LOGIN - Mostrar mensaje
+                setError(result.error);
+            }
+        } catch (err) {
+            setError('Error inesperado. Intenta de nuevo.');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -34,6 +53,18 @@ export default function LoginView({ setView }) {
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* MOSTRAR ERRORES */}
+                        {error && (
+                            <motion.div 
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300"
+                            >
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <span className="text-sm">{error}</span>
+                            </motion.div>
+                        )}
+
                         <div className="space-y-4">
                             <div className="relative">
                                 <label className="mb-2 block text-sm font-medium text-zinc-300">Correo Electrónico</label>
@@ -44,7 +75,8 @@ export default function LoginView({ setView }) {
                                     <input
                                         type="email"
                                         required
-                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors"
+                                        disabled={isLoading}
+                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         placeholder="tu@correo.com"
                                         value={formData.email}
                                         onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -61,7 +93,8 @@ export default function LoginView({ setView }) {
                                     <input
                                         type="password"
                                         required
-                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors"
+                                        disabled={isLoading}
+                                        className="w-full rounded-xl border border-white/10 bg-surface/50 py-3 pl-12 pr-4 text-white placeholder-zinc-500 focus:border-break focus:outline-none focus:ring-1 focus:ring-break transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         placeholder="••••••••"
                                         value={formData.password}
                                         onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -80,9 +113,19 @@ export default function LoginView({ setView }) {
 
                         <button
                             type="submit"
-                            className="btn-primary flex w-full justify-center items-center gap-2 group"
+                            disabled={isLoading}
+                            className="btn-primary flex w-full justify-center items-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Iniciar Sesión <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                            {isLoading ? (
+                                <>
+                                    <Loader className="h-5 w-5 animate-spin" />
+                                    Iniciando sesión...
+                                </>
+                            ) : (
+                                <>
+                                    Iniciar Sesión <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                                </>
+                            )}
                         </button>
                     </form>
 
