@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { Home, Gamepad2, Upload, Layout, Activity, Settings, Power, Library } from "lucide-react";
+import { Home, Gamepad2, Upload, Layout, Activity, Settings, Power, Library, Box } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // 1. IMPORTACIÓN AUTOMÁTICA USANDO VITE (import.meta.glob)
@@ -19,6 +19,7 @@ const GameChooserView = getView('GameChooserView');
 const ConfigView = getView('ConfigView');
 const LoginView = getView('LoginView');
 const RegisterView = getView('RegisterView');
+const UIKitView = getView('UIKitView');
 
 // Componente especial utilitario de config
 const GameConfig = gamesModules['./games/GameConfig.jsx']?.default || (() => <div>Error: Falta GameConfig</div>);
@@ -48,13 +49,13 @@ const NavItem = ({ icon: Icon, label, viewName, activeView, setView }) => (
     className={cn(
       "relative p-3 rounded-xl transition-all duration-300 group flex items-center gap-4 w-full overflow-hidden",
       activeView === viewName || (activeView.startsWith("Game") && viewName === "Games") || (activeView.startsWith("Config") && viewName === "Config")
-        ? "bg-purple-500/20 text-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.4)]"
+        ? "bg-blue-500/20 text-blue-300 shadow-[0_0_15px_rgba(59,130,246,0.4)]"
         : "text-zinc-500 hover:text-white hover:bg-white/5"
     )}
   >
     <Icon className="w-6 h-6 z-10 relative" />
     <span className="text-sm font-bold tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 absolute left-14">{label}</span>
-    {(activeView === viewName || (activeView.startsWith("Game") && viewName === "Games") || (activeView.startsWith("Config") && viewName === "Config")) && <div className="absolute inset-0 border-l-2 border-purple-500" />}
+    {(activeView === viewName || (activeView.startsWith("Game") && viewName === "Games") || (activeView.startsWith("Config") && viewName === "Config")) && <div className="absolute inset-0 border-l-2 border-blue-500" />}
   </motion.button>
 );
 
@@ -62,8 +63,8 @@ const CustomNavbar = ({ setView, activeView }) => {
   return (
     <motion.nav className="fixed left-0 top-0 h-screen w-20 hover:w-64 bg-zinc-950/80 backdrop-blur-xl border-r border-white/10 z-50 flex flex-col items-center py-8 transition-all duration-500 ease-out group">
       <div className="mb-12 relative cursor-pointer" onClick={() => setView("Home")}>
-        <motion.div animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="w-12 h-12 rounded-full border-2 border-dashed border-purple-500 flex items-center justify-center">
-          <div className="w-8 h-8 rounded-full bg-purple-500/20 blur-md absolute" />
+        <motion.div animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="w-12 h-12 rounded-full border-2 border-dashed border-blue-500 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-blue-500/20 blur-md absolute" />
         </motion.div>
       </div>
       <div className="flex-1 w-full px-4 space-y-4">
@@ -71,6 +72,7 @@ const CustomNavbar = ({ setView, activeView }) => {
         <NavItem icon={Activity} label="DASHBOARD" viewName="Dashboard" activeView={activeView} setView={setView} />
         <NavItem icon={Gamepad2} label="JUEGOS" viewName="Games" activeView={activeView} setView={setView} />
         <NavItem icon={Library} label="PLANTILLAS" viewName="Templates" activeView={activeView} setView={setView} />
+        <NavItem icon={Box} label="UI KIT" viewName="UIKit" activeView={activeView} setView={setView} />
         <NavItem icon={Settings} label="CONFIG" viewName="Config" activeView={activeView} setView={setView} />
         <NavItem icon={Power} label="PERFIL" viewName="Login" activeView={activeView} setView={setView} />
       </div>
@@ -91,6 +93,7 @@ function AppContent() {
     "Register": "/registro",
     "Games": "/juegos",
     "Templates": "/plantillas",
+    "UIKit": "/uikit",
     "Config": "/config",
     "ConfigQuiz": "/config/crear-quiz",
     "Lobby": "/lobby",
@@ -135,7 +138,7 @@ function AppContent() {
   }
 
   return (
-    <div className="font-sans bg-zinc-950 min-h-screen text-white overflow-x-hidden selection:bg-purple-500/30 w-full flex">
+    <div className="font-sans bg-zinc-950 min-h-screen text-white overflow-x-hidden selection:bg-blue-500/30 w-full flex">
       <CustomNavbar setView={setView} activeView={activeView} />
       <main className="flex-1 min-w-0 relative">
         <Routes>
@@ -146,6 +149,7 @@ function AppContent() {
           <Route path="/registro" element={<RegisterView setView={setView} />} />
           <Route path="/juegos" element={<GameEditorView setView={setView} />} />
           <Route path="/plantillas" element={<GameEditorView setView={setView} />} />
+          <Route path="/uikit" element={<UIKitView setView={setView} />} />
           <Route path="/config" element={<ConfigView setView={setView} />} />
           <Route path="/config/crear-quiz" element={<GameConfig setView={setView} />} />
           <Route path="/lobby" element={<GameChooserView setView={setView} />} />
