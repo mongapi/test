@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Observers;
+
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,6 +18,19 @@ class GameSessionObserver
         // Asignar user_id si no existe y hay usuario autenticado
         if (!$session->user_id && Auth::check()) {
             $session->user_id = Auth::id();
+        }
+
+        if (!$session->pin) {
+            do {
+                $pin = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            } while (
+                GameSession::where('pin', $pin)
+                ->whereIn('status', ['waiting', 'playing'])
+                ->exists()
+            );
+
+            $session->pin = $pin;
+            $session->pin_expires_at = now()->addHours(3);
         }
     }
 
