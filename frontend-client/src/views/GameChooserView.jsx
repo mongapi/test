@@ -3,8 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Brain, Search, Type, PlayCircle, Clock, Target, Box, Gamepad2, Layers, Shuffle } from "lucide-react";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
 
-// Previsualizaciones de juegos
 const GamePreview = ({ type }) => {
     if (type === 'quiz') return (
         <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 flex flex-col gap-2">
@@ -40,12 +40,12 @@ const GamePreview = ({ type }) => {
         </div>
     );
     if (type === 'memory3d') return (
-        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 grid grid-cols-2 gap-2 transform perspective-1000 rotate-x-12 cursor-pointer">
+        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 grid grid-cols-2 gap-2">
             {[...Array(4)].map((_, i) => <div key={i} className="bg-blue-600 border border-blue-400 rounded-sm shadow-xl"></div>)}
         </div>
     );
     if (type === 'sorting3d') return (
-        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 flex gap-2 items-end justify-center perspective-1000">
+        <div className="h-32 bg-zinc-900/50 rounded-lg border border-zinc-700 p-4 flex gap-2 items-end justify-center">
             <div className="w-6 h-12 bg-orange-600 rounded"></div>
             <div className="w-6 h-16 bg-orange-500 rounded"></div>
             <div className="w-6 h-20 bg-yellow-500 rounded"></div>
@@ -55,66 +55,52 @@ const GamePreview = ({ type }) => {
 }
 
 const gamesList = [
-    { id: 'quiz', viewTarget: "GameQuiz", name: "FastQuiz", icon: Brain, color: "text-purple-400" },
-    { id: 'memory', viewTarget: "GameMemory", name: "Memory", icon: Search, color: "text-blue-400" },
-    { id: 'memory3d', viewTarget: "GameMemory3D", name: "Memory 3D", icon: Layers, color: "text-blue-300" },
-    { id: 'blank', viewTarget: "GameCompletarEnunciado", name: "Completa el Enunciado", icon: Type, color: "text-green-400" },
-    { id: 'timeline', viewTarget: "GameOrdenarCronologias", name: "Cronología", icon: Clock, color: "text-yellow-400" },
-    { id: 'sorting3d', viewTarget: "GameSortingGame", name: "Sorting 3D", icon: Shuffle, color: "text-orange-400" },
-    { id: 'shooter', viewTarget: "GameShooter3D", name: "Shooter 3D", icon: Target, color: "text-red-400" },
-    { id: 'guess', viewTarget: "GameAdivinaQue3D", name: "Adivina qué 3D", icon: Box, color: "text-cyan-400" },
+    { id: 'quiz',      route: "/jugar/quiz",       name: "FastQuiz",              icon: Brain,   color: "text-purple-400" },
+    { id: 'memory',    route: "/jugar/memory",      name: "Memory",                icon: Search,  color: "text-blue-400" },
+    { id: 'memory3d',  route: "/jugar/memory3d",    name: "Memory 3D",             icon: Layers,  color: "text-blue-300" },
+    { id: 'blank',     route: "/jugar/completar",   name: "Completa el Enunciado", icon: Type,    color: "text-green-400" },
+    { id: 'timeline',  route: "/jugar/cronologias", name: "Cronología",            icon: Clock,   color: "text-yellow-400" },
+    { id: 'orbital',   route: "/jugar/orbital",     name: "Orbital Order",         icon: Shuffle, color: "text-orange-400" },
+    { id: 'shooter',   route: "/jugar/shooter",     name: "Shooter 3D",            icon: Target,  color: "text-red-400" },
+    { id: 'guess',     route: "/jugar/adivina",     name: "Adivina qué 3D",        icon: Box,     color: "text-cyan-400" },
 ];
 
-export default function GameChooserView({ setView }) {
+export default function GameChooserView() {
+    const navigate = useNavigate();
+
     return (
         <AuroraBackground className="pl-20">
             <div className="min-h-screen p-12 overflow-y-auto w-full">
-
                 <div className="flex flex-col items-center justify-center mb-12 text-center mt-10">
-                    <motion.div
-                        initial={{ scale: 0.8, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="bg-white/10 p-5 rounded-full mb-6 border border-white/20"
-                    >
+                    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                        className="bg-white/10 p-5 rounded-full mb-6 border border-white/20">
                         <Gamepad2 className="w-16 h-16 text-white" />
                     </motion.div>
                     <h1 className="text-5xl font-black font-['Orbitron'] text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400 mb-4 tracking-wider drop-shadow-lg">
                         SELECCIONA TU DESAFÍO
                     </h1>
                     <p className="text-zinc-400 text-lg max-w-2xl">
-                        Bienvenido a la sala de juegos. Elige la misión en la que quieres participar a continuación para conectarte a la sesión activa.
+                        Elige el tipo de juego que quieres crear y personalízalo con tu contenido.
                     </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto pb-20">
                     {gamesList.map((game, idx) => (
-                        <motion.div
-                            key={game.id}
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.1 }}
-                            whileHover={{ scale: 1.03, y: -5 }}
-                            whileTap={{ scale: 0.98 }}
-                        >
-                            <Card
-                                onClick={() => setView(game.viewTarget)}
-                                className="bg-black/40 backdrop-blur-xl border-zinc-800 hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.2)] transition-all cursor-pointer group h-full overflow-hidden relative"
-                            >
-                                {/* Glow Background Hover Effect */}
+                        <motion.div key={game.id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: idx * 0.1 }} whileHover={{ scale: 1.03, y: -5 }} whileTap={{ scale: 0.98 }}>
+                            <Card onClick={() => navigate(game.route)}
+                                className="bg-black/40 backdrop-blur-xl border-zinc-800 hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.2)] transition-all cursor-pointer group h-full overflow-hidden relative">
                                 <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/0 to-purple-500/0 group-hover:from-cyan-500/10 group-hover:to-purple-500/10 transition-colors duration-500" />
-
                                 <CardContent className="p-6 relative z-10">
                                     <div className="flex justify-between items-center mb-6">
                                         <div className={`p-3 rounded-xl bg-white/5 border border-white/10 ${game.color} group-hover:bg-white/10 transition-colors`}>
                                             <game.icon className="w-6 h-6" />
                                         </div>
                                         <Badge className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 group-hover:bg-cyan-500 group-hover:text-black transition-colors font-bold tracking-widest px-4 py-1">
-                                            ENTRAR
+                                            CREAR
                                         </Badge>
                                     </div>
-
                                     <h3 className="text-2xl font-black text-white group-hover:text-cyan-400 transition-colors mb-4">{game.name}</h3>
-
                                     <div className="relative rounded-lg overflow-hidden border border-zinc-700/50 group-hover:border-cyan-500/30 transition-colors">
                                         <GamePreview type={game.id} />
                                         <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-sm">

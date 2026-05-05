@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('game_sessions', function (Blueprint $table) {
@@ -31,6 +28,9 @@ return new class extends Migration
 
             $table->jsonb('game_content');
 
+            $table->string('pin', 6)->unique()->nullable();
+            $table->timestamp('pin_expires_at')->nullable();
+
             $table->string('game_mode', 30)->default('individual');
             $table->string('status', 20)->default('waiting'); // waiting, playing, finished
             $table->timestamp('started_at')->nullable();
@@ -41,12 +41,10 @@ return new class extends Migration
             $table->index('user_id');
             $table->index('game_id');
             $table->index('status');
+            $table->index('pin');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('game_sessions');
